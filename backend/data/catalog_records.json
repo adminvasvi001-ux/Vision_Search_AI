@@ -1,0 +1,37 @@
+[
+  {
+    "product_id": "SKU-1001",
+    "name": "Stapler Pro",
+    "image_url": "https://images.unsplash.com/photo-1589578228447-e1a4e481c6c8",
+    "price": 14.99,
+    "category": "Office Supplies"
+  },
+  {
+    "product_id": "SKU-1002",
+    "name": "Premium Notebook",
+    "image_url": "https://images.unsplash.com/photo-1531346680769-a1d79b57de5c",
+    "price": 9.99,
+    "category": "Paper & Notebooks"
+  },
+  {
+    "product_id": "SKU-1003",
+    "name": "Ballpoint Pen Pack",
+    "image_url": "https://images.unsplash.com/photo-1455390582262-044cdead277a",
+    "price": 6.49,
+    "category": "Writing Tools"
+  },
+  {
+    "product_id": "SKU-1004",
+    "name": "Desk Organizer",
+    "image_url": "https://images.unsplash.com/photo-1497032628192-86f99bcd76bc",
+    "price": 19.99,
+    "category": "Desk Accessories"
+  },
+  {
+    "product_id": "SKU-1005",
+    "name": "Wireless Mouse",
+    "image_url": "https://images.unsplash.com/photo-1527814050087-3793815479db",
+    "price": 24.99,
+    "category": "Electronics"
+  }
+]

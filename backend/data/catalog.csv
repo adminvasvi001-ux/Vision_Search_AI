@@ -1,0 +1,6 @@
+product_id,name,image_url,price,category
+SKU-1001,Stapler Pro,https://images.unsplash.com/photo-1589578228447-e1a4e481c6c8,14.99,Office Supplies
+SKU-1002,Premium Notebook,https://images.unsplash.com/photo-1531346680769-a1d79b57de5c,9.99,Paper & Notebooks
+SKU-1003,Ballpoint Pen Pack,https://images.unsplash.com/photo-1455390582262-044cdead277a,6.49,Writing Tools
+SKU-1004,Desk Organizer,https://images.unsplash.com/photo-1497032628192-86f99bcd76bc,19.99,Desk Accessories
+SKU-1005,Wireless Mouse,https://images.unsplash.com/photo-1527814050087-3793815479db,24.99,Electronics

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staples Lens Search Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+
+    <header class="site-header">
+      <div class="brand">staples<span>vision</span></div>
+      <nav class="header-links">
+        <a href="#">Deals</a>
+        <a href="#">Office</a>
+        <a href="#">Furniture</a>
+        <a href="#">Tech</a>
+      </nav>
+      <button class="btn ghost">Sign in</button>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <p class="eyebrow">HACKATHON PROTOTYPE</p>
+        <h1>Search Products by Photo</h1>
+        <p class="subtitle">
+          Upload any office product image and find the same or visually similar items from the
+          catalog in seconds.
+        </p>
+
+        <form id="image-search-form" class="search-panel">
+          <div class="upload-row">
+            <label for="query-image" class="dropzone" id="dropzone">
+              <input id="query-image" name="file" type="file" accept="image/*" required />
+              <div>
+                <p class="drop-title">Drop image here or click to upload</p>
+                <p class="drop-caption">JPG, PNG, WEBP up to 10 MB</p>
+              </div>
+            </label>
+            <div class="preview-wrap">
+              <p>Query Preview</p>
+              <img id="preview-image" alt="Query preview" />
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <label for="top-k">Results</label>
+            <input id="top-k" type="number" min="1" max="20" value="8" />
+            <button class="btn primary" type="submit" id="search-btn">Find Similar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="results-head">
+        <h2>Matches</h2>
+        <p id="status-text">Upload an image to start visual search.</p>
+      </section>
+
+      <section id="results-grid" class="results-grid"></section>
+    </main>
+
+    <template id="card-template">
+      <article class="card">
+        <img class="card-image" alt="Product image" />
+        <div class="card-content">
+          <div class="title-row">
+            <h3 class="card-title"></h3>
+            <span class="badge"></span>
+          </div>
+          <p class="card-category"></p>
+          <p class="card-price"></p>
+          <p class="card-score"></p>
+        </div>
+      </article>
+    </template>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
