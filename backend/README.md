@@ -75,7 +75,7 @@ gcloud builds submit --config cloudbuild.yaml
 - `MODEL_CACHE_DIR`: local model cache directory (default in container: `/tmp/staples_vision_cache`)
 - `TEXT_QUERY_WEIGHT`: local CLIP blend factor for text + image (default `0.3`)
 - `EMBEDDING_BACKEND`: `clip` (default, local, no cloud dependency) or `vertex_ai` to compute query/catalog embeddings via Vertex AI's multimodalembedding model instead of local CLIP, while still searching locally. Requires `VERTEX_PROJECT_ID` and Google Cloud credentials (`gcloud auth application-default login` locally, or the Cloud Run service account in production). Rebuild the index after switching: `EMBEDDING_BACKEND=vertex_ai python scripts/index_catalog.py`
-- `COLOR_DETECTION_BACKEND`: `heuristic` (default, local pixel-average color guess) or `vision_ai` to detect each product's real dominant color via Vision AI's image-properties model instead of the manual heuristic. Requires the same Google Cloud credentials. Rebuild the index after switching: `COLOR_DETECTION_BACKEND=vision_ai python scripts/index_catalog.py`
+- `COLOR_DETECTION_BACKEND`: removed -- color-word queries (e.g. "blue mouse") are now matched by comparing each candidate's own embedding to embedded color phrases at query time (zero-shot), never a cached per-product attribute.
 - `GCS_INDEX_BUCKET`: if set and local index files are missing, download index files from this bucket
 - `GCS_INDEX_PREFIX`: optional folder/prefix for index files in the bucket
 - `GCS_EMBEDDINGS_BLOB`: embeddings filename (default `catalog_embeddings.npy`)

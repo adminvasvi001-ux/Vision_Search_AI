@@ -4,239 +4,209 @@
     "name": "Stapler Pro",
     "image_url": "/images/office/stapler_pro.jpg",
     "price": 14.99,
-    "category": "Office Supplies",
-    "color": "gray"
+    "category": "Office Supplies"
   },
   {
     "product_id": "SKU-1002",
     "name": "Premium Notebook",
     "image_url": "https://images.unsplash.com/photo-1531346680769-a1d79b57de5c",
     "price": 9.99,
-    "category": "Paper & Notebooks",
-    "color": "white"
+    "category": "Paper & Notebooks"
   },
   {
     "product_id": "SKU-1003",
     "name": "Ballpoint Pen Pack",
     "image_url": "https://images.unsplash.com/photo-1455390582262-044cdead277a",
     "price": 6.49,
-    "category": "Writing Tools",
-    "color": "gray"
+    "category": "Writing Tools"
   },
   {
     "product_id": "SKU-1004",
     "name": "Desk Organizer",
     "image_url": "https://images.unsplash.com/photo-1497032628192-86f99bcd76bc",
     "price": 19.99,
-    "category": "Desk Accessories",
-    "color": "brown"
+    "category": "Desk Accessories"
   },
   {
     "product_id": "SKU-1005",
     "name": "Wireless Mouse",
     "image_url": "https://images.unsplash.com/photo-1527814050087-3793815479db",
     "price": 24.99,
-    "category": "Computer Mice",
-    "color": "silver"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1007",
     "name": "Mouse Model 01",
     "image_url": "/images/mouse/mouse_001.jpg",
     "price": 17.49,
-    "category": "Computer Mice",
-    "color": "silver"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1008",
     "name": "Mouse Model 02",
     "image_url": "/images/mouse/mouse_002.jpg",
     "price": 18.99,
-    "category": "Computer Mice",
-    "color": "silver"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1009",
     "name": "Mouse Model 03",
     "image_url": "/images/mouse/mouse_003.jpg",
     "price": 20.49,
-    "category": "Computer Mice",
-    "color": "silver"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1010",
     "name": "Mouse Model 04",
     "image_url": "/images/mouse/mouse_004.jpg",
     "price": 21.99,
-    "category": "Computer Mice",
-    "color": "gray"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1011",
     "name": "Mouse Model 05",
     "image_url": "/images/mouse/mouse_005.jpg",
     "price": 23.49,
-    "category": "Computer Mice",
-    "color": "silver"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1012",
     "name": "Mouse Model 06",
     "image_url": "/images/mouse/mouse_006.jpg",
     "price": 24.99,
-    "category": "Computer Mice",
-    "color": "gray"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1013",
     "name": "Mouse Model 07",
     "image_url": "/images/mouse/mouse_007.jpg",
     "price": 26.49,
-    "category": "Computer Mice",
-    "color": "brown"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1014",
     "name": "Mouse Model 08",
     "image_url": "/images/mouse/mouse_008.jpg",
     "price": 27.99,
-    "category": "Computer Mice",
-    "color": "navy"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1015",
     "name": "Mouse Model 09",
     "image_url": "/images/mouse/mouse_009.jpg",
     "price": 29.49,
-    "category": "Computer Mice",
-    "color": "brown"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1016",
     "name": "Mouse Model 10",
     "image_url": "/images/mouse/mouse_010.jpg",
     "price": 30.99,
-    "category": "Computer Mice",
-    "color": "gray"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1017",
     "name": "Mouse Model 11",
     "image_url": "/images/mouse/mouse_011.jpg",
     "price": 32.49,
-    "category": "Computer Mice",
-    "color": "white"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1018",
     "name": "Mouse Model 12",
     "image_url": "/images/mouse/mouse_012.jpg",
     "price": 33.99,
-    "category": "Computer Mice",
-    "color": "gray"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1019",
     "name": "Mouse Model 13",
     "image_url": "/images/mouse/mouse_013.jpg",
     "price": 35.49,
-    "category": "Computer Mice",
-    "color": "pink"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1020",
     "name": "Mouse Model 14",
     "image_url": "/images/mouse/mouse_014.jpg",
     "price": 31.99,
-    "category": "Computer Mice",
-    "color": "gray"
+    "category": "Computer Mice"
   },
   {
     "product_id": "SKU-1021",
     "name": "Keyboard Model 01",
     "image_url": "/images/keyboard/keyboard_001.jpg",
     "price": 36.79,
-    "category": "Keyboards",
-    "color": "brown"
+    "category": "Keyboards"
   },
   {
     "product_id": "SKU-1022",
     "name": "Keyboard Model 02",
     "image_url": "/images/keyboard/keyboard_002.jpg",
     "price": 37.59,
-    "category": "Keyboards",
-    "color": "white"
+    "category": "Keyboards"
   },
   {
     "product_id": "SKU-1023",
     "name": "Keyboard Model 03",
     "image_url": "/images/keyboard/keyboard_003.jpg",
     "price": 38.39,
-    "category": "Keyboards",
-    "color": "silver"
+    "category": "Keyboards"
   },
   {
     "product_id": "SKU-1024",
     "name": "Keyboard Model 04",
     "image_url": "/images/keyboard/keyboard_004.jpg",
     "price": 39.19,
-    "category": "Keyboards",
-    "color": "gray"
+    "category": "Keyboards"
   },
   {
     "product_id": "SKU-1025",
     "name": "Keyboard Model 05",
     "image_url": "/images/keyboard/keyboard_005.jpg",
     "price": 39.99,
-    "category": "Keyboards",
-    "color": "brown"
+    "category": "Keyboards"
   },
   {
     "product_id": "SKU-1026",
     "name": "Keyboard Model 06",
     "image_url": "/images/keyboard/keyboard_006.jpg",
     "price": 40.79,
-    "category": "Keyboards",
-    "color": "purple"
+    "category": "Keyboards"
   },
   {
     "product_id": "SKU-1027",
     "name": "Keyboard Model 07",
     "image_url": "/images/keyboard/keyboard_007.jpg",
     "price": 41.59,
-    "category": "Keyboards",
-    "color": "gray"
+    "category": "Keyboards"
   },
   {
     "product_id": "SKU-1028",
     "name": "Keyboard Model 08",
     "image_url": "/images/keyboard/keyboard_008.jpg",
     "price": 42.39,
-    "category": "Keyboards",
-    "color": "silver"
+    "category": "Keyboards"
   },
   {
     "product_id": "SKU-1029",
     "name": "Keyboard Model 09",
     "image_url": "/images/keyboard/keyboard_009.jpg",
     "price": 43.19,
-    "category": "Keyboards",
-    "color": "silver"
+    "category": "Keyboards"
   },
   {
     "product_id": "SKU-1030",
     "name": "Keyboard Model 10",
     "image_url": "/images/keyboard/keyboard_010.jpg",
     "price": 43.99,
-    "category": "Keyboards",
-    "color": "gray"
+    "category": "Keyboards"
   },
   {
     "product_id": "SKU-1031",
     "name": "Keyboard Model 11",
     "image_url": "/images/keyboard/keyboard_011.jpg",
     "price": 44.79,
-    "category": "Keyboards",
-    "color": "navy"
+    "category": "Keyboards"
   }
 ]

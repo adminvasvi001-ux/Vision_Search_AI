@@ -14,7 +14,7 @@ from vertexai.vision_models import Image as VertexImage
 from vertexai.vision_models import MultiModalEmbeddingModel
 
 from . import vertex_ai
-from .color_utils import extract_color_filter, extract_price_ceiling, extract_price_floor
+from .color_utils import COLOR_NAMES, extract_color_filter, extract_price_ceiling, extract_price_floor
 
 
 class ImageSearchEngine:
@@ -96,6 +96,32 @@ class ImageSearchEngine:
             index_endpoint_name=endpoint_name
         )
         self.vertex_embedding_model = MultiModalEmbeddingModel.from_pretrained(embedding_model_name)
+
+    def _embed_text_vertex(self, text: str) -> np.ndarray:
+        result = self.vertex_embedding_model.get_embeddings(contextual_text=text)
+        vector = np.array(result.text_embedding, dtype=np.float32)
+        norm = np.linalg.norm(vector)
+        if norm <= 1e-12:
+            return vector
+        return vector / norm
+
+    def _build_color_bank(self, noun: str, embed_fn) -> dict[str, np.ndarray]:
+        # Grounding the color word with the actual product noun (e.g. "a white
+        # mouse" instead of "a white item") makes CLIP/Vertex zero-shot color
+        # classification far more accurate.
+        return {name: embed_fn(f"a {name} {noun}") for name in COLOR_NAMES}
+
+    def _predict_color_name(self, vector: np.ndarray, color_bank: dict[str, np.ndarray]) -> str:
+        norm = np.linalg.norm(vector)
+        unit_vector = vector / norm if norm > 1e-12 else vector
+        best_name = "unknown"
+        best_score = float("-inf")
+        for name, text_vec in color_bank.items():
+            score = float(unit_vector @ text_vec)
+            if score > best_score:
+                best_score = score
+                best_name = name
+        return best_name
 
     def _ensure_records_file(self) -> None:
         records_file = self.data_dir / "catalog_records.json"
@@ -223,13 +249,17 @@ class ImageSearchEngine:
         self,
         matches: list[dict[str, Any]],
         text_query: str,
+        candidate_vectors: dict[str, np.ndarray],
+        color_bank: dict[str, np.ndarray] | None,
     ) -> tuple[list[dict[str, Any]], str | None, float | None, float | None, bool]:
         """Strictly filter by color/price mentioned in text_query, if any.
 
-        Color is matched against each product's image-derived color only
-        (never its name/description). Unlike a soft nudge, there is no
-        fallback here: if nothing matches the requested color, none are
-        returned.
+        Color is matched by comparing each candidate's own embedding vector
+        (looked up in candidate_vectors) against color_bank -- text phrases
+        embedded fresh for this request, grounded in the actual product noun
+        (e.g. "a white mouse") -- never a precomputed/cached per-product
+        attribute. Unlike a soft nudge, there is no fallback here: if nothing
+        matches the requested color, none are returned.
         """
         color_filter = extract_color_filter(text_query)
         max_price = extract_price_ceiling(text_query)
@@ -239,7 +269,16 @@ class ImageSearchEngine:
         no_color_match = False
 
         if color_filter is not None:
-            filtered = [m for m in filtered if m.get("color") == color_filter]
+            color_matched = []
+            for m in filtered:
+                vector = candidate_vectors.get(m.get("product_id", ""))
+                if vector is None or color_bank is None:
+                    continue
+                predicted = self._predict_color_name(vector, color_bank)
+                m["color"] = predicted
+                if predicted == color_filter:
+                    color_matched.append(m)
+            filtered = color_matched
             no_color_match = len(filtered) == 0
 
         if max_price is not None:
@@ -274,14 +313,18 @@ class ImageSearchEngine:
 
         # Pull a larger neighbor pool than top_k so the color/price filter has
         # enough same-category candidates to check, not just the raw top hits.
+        # return_full_datapoint also gives us each neighbor's own embedding,
+        # needed to check its color at query time.
         neighbor_pool_size = min(200, max(top_k * 5, 50))
         neighbors = self.vertex_index_endpoint.find_neighbors(
             deployed_index_id=self.vertex_deployed_index_id,
             queries=[query_vec],
             num_neighbors=neighbor_pool_size,
+            return_full_datapoint=True,
         )
 
         results: list[dict[str, Any]] = []
+        candidate_vectors: dict[str, np.ndarray] = {}
         first_query_neighbors = neighbors[0] if neighbors else []
         for neighbor in first_query_neighbors:
             item_id = str(getattr(neighbor, "id", ""))
@@ -302,6 +345,10 @@ class ImageSearchEngine:
             rec["similarity"] = self._to_similarity_score(float(distance_val))
             results.append(rec)
 
+            feature_vector = getattr(neighbor, "feature_vector", None)
+            if feature_vector:
+                candidate_vectors[item_id] = np.array(feature_vector, dtype=np.float32)
+
         # Neighbors are already returned in best-first order by the index.
         anchor_category = None
         if results and results[0]["similarity"] >= self.min_similarity:
@@ -313,8 +360,13 @@ class ImageSearchEngine:
             and (anchor_category is None or r.get("category") == anchor_category)
         ]
 
+        color_bank = None
+        if extract_color_filter(text_query) is not None:
+            noun = (anchor_category or "product").lower()
+            color_bank = self._build_color_bank(noun, self._embed_text_vertex)
+
         filtered, applied_color, applied_max_price, applied_min_price, no_color_match = (
-            self._apply_attribute_filters(candidates, text_query)
+            self._apply_attribute_filters(candidates, text_query, candidate_vectors, color_bank)
         )
 
         top_k = max(1, top_k)
@@ -362,7 +414,10 @@ class ImageSearchEngine:
         # Build the full pool of same-category, above-threshold matches (not
         # just the first top_k) so the color/price filter can check qualifying
         # items further down the visual ranking, not only a small window.
+        # Each candidate's own catalog embedding is kept so its color can be
+        # checked at query time via _predict_color_name, not a cached attribute.
         candidates: list[dict[str, Any]] = []
+        candidate_vectors: dict[str, np.ndarray] = {}
         for idx in ranked_indices:
             score = float(round(float(similarities[idx]), 4))
             if score < self.min_similarity:
@@ -373,9 +428,15 @@ class ImageSearchEngine:
             rec = dict(self.records[idx])
             rec["similarity"] = score
             candidates.append(rec)
+            candidate_vectors[rec["product_id"]] = self.embeddings[idx]
+
+        color_bank = None
+        if extract_color_filter(text_query) is not None:
+            noun = (anchor_category or "product").lower()
+            color_bank = self._build_color_bank(noun, self._embed_text)
 
         filtered, applied_color, applied_max_price, applied_min_price, no_color_match = (
-            self._apply_attribute_filters(candidates, text_query)
+            self._apply_attribute_filters(candidates, text_query, candidate_vectors, color_bank)
         )
 
         matches = filtered[:top_k]

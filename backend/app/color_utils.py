@@ -1,57 +1,34 @@
-"""Shared color palette + helpers for image-derived color matching.
+"""Color-word/price parsing for search queries.
 
-The per-product color is estimated purely from the product photo's pixels
-(never from its name/category text), so a text query like "black mouse"
-can be checked against what the image actually looks like.
+Color matching itself is done in search_engine.py by comparing each
+candidate's own embedding vector against embedded color phrases (zero-shot,
+via the same CLIP/Vertex model used for the visual search) -- never from a
+precomputed/cached per-product attribute. This module only extracts which
+color/price the user asked for from their free-text query.
 """
 
 import re
 
-from PIL import Image
-
-COLOR_PALETTE: dict[str, tuple[int, int, int]] = {
-    "black": (25, 25, 25),
-    "white": (245, 245, 245),
-    "gray": (128, 128, 128),
-    "silver": (192, 195, 198),
-    "red": (190, 40, 40),
-    "orange": (230, 126, 34),
-    "yellow": (235, 200, 40),
-    "green": (45, 130, 80),
-    "blue": (50, 100, 190),
-    "navy": (30, 45, 90),
-    "purple": (120, 60, 150),
-    "pink": (225, 150, 180),
-    "brown": (120, 80, 50),
-}
-
-
-def nearest_color_name(rgb: tuple[float, float, float]) -> str:
-    best_name = "gray"
-    best_dist = float("inf")
-    for name, ref in COLOR_PALETTE.items():
-        dist = sum((a - b) ** 2 for a, b in zip(rgb, ref))
-        if dist < best_dist:
-            best_dist = dist
-            best_name = name
-    return best_name
-
-
-def estimate_dominant_color(image: Image.Image) -> str:
-    """Estimate a product's color by averaging pixels from its own photo."""
-    w, h = image.size
-    left, top = int(w * 0.25), int(h * 0.25)
-    right, bottom = int(w * 0.75), int(h * 0.75)
-    crop = image.crop((left, top, right, bottom)).resize((32, 32))
-
-    pixels = list(crop.getdata())
-    avg = tuple(sum(c[i] for c in pixels) / len(pixels) for i in range(3))
-    return nearest_color_name(avg)
+COLOR_NAMES: list[str] = [
+    "black",
+    "white",
+    "gray",
+    "silver",
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "blue",
+    "navy",
+    "purple",
+    "pink",
+    "brown",
+]
 
 
 def extract_color_filter(text_query: str) -> str | None:
     lowered = text_query.lower()
-    for name in COLOR_PALETTE:
+    for name in COLOR_NAMES:
         if re.search(rf"\b{name}\b", lowered):
             return name
     return None
@@ -86,3 +63,4 @@ def extract_price_floor(text_query: str) -> float | None:
         return float(match.group(1))
     except ValueError:
         return None
+
