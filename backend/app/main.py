@@ -1,4 +1,6 @@
 from pathlib import Path
+import logging
+import traceback
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
@@ -6,6 +8,8 @@ from fastapi.staticfiles import StaticFiles
 
 from .models import SearchResponse
 from .search_engine import ImageSearchEngine
+
+logger = logging.getLogger("uvicorn.error")
 
 app = FastAPI(title="Staples Image Search API", version="0.1.0")
 
@@ -92,7 +96,12 @@ async def search_by_image(
             top_k=top_k,
         )
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Image search failed: {exc}") from exc
+        logger.error("Image search failed: %s", exc)
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=500,
+            detail=f"Image search failed: {type(exc).__name__}: {exc}",
+        ) from exc
 
     return SearchResponse(
         query_embedding_dim=dim,
