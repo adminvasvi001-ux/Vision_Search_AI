@@ -74,11 +74,12 @@ gcloud builds submit --config cloudbuild.yaml
 
 - `MODEL_CACHE_DIR`: local model cache directory (default in container: `/tmp/staples_vision_cache`)
 - `TEXT_QUERY_WEIGHT`: local CLIP blend factor for text + image (default `0.3`)
+- `EMBEDDING_BACKEND`: `clip` (default, local, no cloud dependency) or `vertex_ai` to compute query/catalog embeddings via Vertex AI's multimodalembedding model instead of local CLIP, while still searching locally. Requires `VERTEX_PROJECT_ID` and Google Cloud credentials (`gcloud auth application-default login` locally, or the Cloud Run service account in production). Rebuild the index after switching: `EMBEDDING_BACKEND=vertex_ai python scripts/index_catalog.py`
 - `GCS_INDEX_BUCKET`: if set and local index files are missing, download index files from this bucket
 - `GCS_INDEX_PREFIX`: optional folder/prefix for index files in the bucket
 - `GCS_EMBEDDINGS_BLOB`: embeddings filename (default `catalog_embeddings.npy`)
 - `GCS_RECORDS_BLOB`: records filename (default `catalog_records.json`)
-- `USE_VERTEX_VECTOR`: set `true` to use Vertex embeddings + Vector Search instead of local NumPy index
+- `USE_VERTEX_VECTOR`: set `true` to use Vertex embeddings + a pre-deployed Vertex Vector Search index/endpoint instead of local NumPy search (separate from `EMBEDDING_BACKEND`; requires the Vector Search index to already contain the current catalog)
 - `VERTEX_PROJECT_ID`: GCP project ID hosting Vertex resources
 - `VERTEX_REGION`: Vertex region (for example `us-central1`)
 - `VERTEX_INDEX_ENDPOINT_ID`: Vertex Vector Search endpoint ID (or full resource name)

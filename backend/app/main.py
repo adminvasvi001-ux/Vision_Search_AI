@@ -16,6 +16,10 @@ INDEX_FILE = FRONTEND_DIR / "index.html"
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 
+IMAGES_DIR = DATA_DIR / "images"
+if IMAGES_DIR.exists():
+    app.mount("/images", StaticFiles(directory=IMAGES_DIR), name="images")
+
 app.state.engine = None
 app.state.engine_error = None
 
@@ -74,7 +78,15 @@ async def search_by_image(
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
     try:
-        dim, matches = app.state.engine.search(
+        (
+            dim,
+            matches,
+            excluded_count,
+            applied_color,
+            applied_max_price,
+            applied_min_price,
+            no_color_match,
+        ) = app.state.engine.search(
             image_bytes=image_bytes,
             text_query=text_query,
             top_k=top_k,
@@ -82,4 +94,12 @@ async def search_by_image(
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Image search failed: {exc}") from exc
 
-    return SearchResponse(query_embedding_dim=dim, matches=matches)
+    return SearchResponse(
+        query_embedding_dim=dim,
+        matches=matches,
+        excluded_count=excluded_count,
+        applied_color_filter=applied_color,
+        applied_max_price=applied_max_price,
+        applied_min_price=applied_min_price,
+        no_color_match=no_color_match,
+    )

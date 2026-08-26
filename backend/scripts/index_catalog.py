@@ -2,6 +2,7 @@ import io
 import json
 import csv
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -10,11 +11,22 @@ from PIL import Image
 from google.cloud import storage
 from sentence_transformers import SentenceTransformer
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.color_utils import estimate_dominant_color  # noqa: E402
+from app.vertex_ai import get_image_embedding  # noqa: E402
 
-def load_image_from_url(url: str) -> Image.Image:
+
+def load_image(url: str, data_dir: Path) -> Image.Image:
     if url.startswith("gs://"):
         return load_image_from_gcs(url)
+    if url.startswith("http://") or url.startswith("https://"):
+        return load_image_from_url(url)
+    # Local, backend-served path such as "/images/mouse/mouse_001.jpg".
+    local_path = data_dir / url.lstrip("/")
+    return Image.open(local_path).convert("RGB")
 
+
+def load_image_from_url(url: str) -> Image.Image:
     response = requests.get(url, timeout=20, stream=True)
     response.raise_for_status()
     return Image.open(response.raw).convert("RGB")
@@ -29,6 +41,29 @@ def load_image_from_gcs(gcs_url: str) -> Image.Image:
     blob = bucket.blob(blob_name)
     image_bytes = blob.download_as_bytes()
     return Image.open(io.BytesIO(image_bytes)).convert("RGB")
+
+
+def image_to_bytes(image: Image.Image) -> bytes:
+    buf = io.BytesIO()
+    image.save(buf, format="JPEG", quality=90)
+    return buf.getvalue()
+
+
+def build_embeddings(images: list[Image.Image]) -> np.ndarray:
+    backend = os.getenv("EMBEDDING_BACKEND", "clip").strip().lower()
+    if backend == "vertex_ai":
+        project = os.getenv("VERTEX_PROJECT_ID", "").strip()
+        region = os.getenv("VERTEX_REGION", "us-central1").strip()
+        if not project:
+            raise ValueError("VERTEX_PROJECT_ID is required when EMBEDDING_BACKEND=vertex_ai")
+        vectors = [
+            get_image_embedding(image_to_bytes(img), project=project, location=region)
+            for img in images
+        ]
+        return np.array(vectors, dtype=np.float32)
+
+    model = SentenceTransformer("clip-ViT-B-32")
+    return model.encode(images, convert_to_numpy=True)
 
 
 def main() -> None:
@@ -61,14 +96,12 @@ def main() -> None:
     if not rows:
         raise ValueError("Catalog CSV has no product rows.")
 
-    model = SentenceTransformer("clip-ViT-B-32")
-
     records: list[dict] = []
     images: list[Image.Image] = []
 
     for row in rows:
         try:
-            image = load_image_from_url(str(row["image_url"]))
+            image = load_image(str(row["image_url"]), data_dir)
             images.append(image)
             records.append(
                 {
@@ -77,6 +110,7 @@ def main() -> None:
                     "image_url": str(row["image_url"]),
                     "price": float(row["price"]),
                     "category": str(row["category"]),
+                    "color": estimate_dominant_color(image),
                 }
             )
         except Exception as exc:
@@ -85,7 +119,7 @@ def main() -> None:
     if not images:
         raise RuntimeError("No valid product images found. Cannot build index.")
 
-    embeddings = model.encode(images, convert_to_numpy=True)
+    embeddings = build_embeddings(images)
 
     out_embeddings = data_dir / "catalog_embeddings.npy"
     out_records = data_dir / "catalog_records.json"

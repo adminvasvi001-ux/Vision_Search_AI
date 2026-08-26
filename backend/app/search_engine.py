@@ -13,6 +13,9 @@ import vertexai
 from vertexai.vision_models import Image as VertexImage
 from vertexai.vision_models import MultiModalEmbeddingModel
 
+from . import vertex_ai
+from .color_utils import extract_color_filter, extract_price_ceiling, extract_price_floor
+
 
 class ImageSearchEngine:
     def __init__(self, data_dir: Path):
@@ -37,15 +40,31 @@ class ImageSearchEngine:
 
         self.text_query_weight = float(os.getenv("TEXT_QUERY_WEIGHT", "0.3"))
         self.text_query_weight = min(0.9, max(0.0, self.text_query_weight))
+        # Matches below this score are considered unrelated and hidden (see README thresholds).
+        self.min_similarity = float(os.getenv("MIN_SIMILARITY", "0.75"))
+        self.min_similarity = min(1.0, max(0.0, self.min_similarity))
         self.records = self._load_records()
         self.records_by_id = {str(r.get("product_id", "")): r for r in self.records}
+
+        # "clip" (default, local, no cloud dependency) or "vertex_ai" (calls the
+        # Vertex AI multimodalembedding model for both catalog and query embeddings,
+        # while still doing the nearest-neighbor search locally).
+        self.embedding_backend = os.getenv("EMBEDDING_BACKEND", "clip").strip().lower()
 
         if self.use_vertex_vector:
             self._init_vertex_search()
         else:
-            self.model = SentenceTransformer("clip-ViT-B-32")
             self.embeddings = self._load_embeddings()
             self._normalize_catalog_embeddings()
+            if self.embedding_backend == "vertex_ai":
+                self.vertex_embed_project = os.getenv("VERTEX_PROJECT_ID", "").strip()
+                self.vertex_embed_region = os.getenv("VERTEX_REGION", "us-central1").strip()
+                if not self.vertex_embed_project:
+                    raise ValueError(
+                        "VERTEX_PROJECT_ID is required when EMBEDDING_BACKEND=vertex_ai"
+                    )
+            else:
+                self.model = SentenceTransformer("clip-ViT-B-32")
 
     def _vertex_resource_name(self, resource_type: str, resource_id: str) -> str:
         if resource_id.startswith("projects/"):
@@ -144,15 +163,27 @@ class ImageSearchEngine:
         self.embeddings = self.embeddings / norms
 
     def _embed_image(self, image_bytes: bytes) -> np.ndarray:
-        image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
-        vector = self.model.encode([image], convert_to_numpy=True)[0]
+        if self.embedding_backend == "vertex_ai":
+            raw_vector = vertex_ai.get_image_embedding(
+                image_bytes, project=self.vertex_embed_project, location=self.vertex_embed_region
+            )
+            vector = np.array(raw_vector, dtype=np.float32)
+        else:
+            image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+            vector = self.model.encode([image], convert_to_numpy=True)[0]
         norm = np.linalg.norm(vector)
         if norm <= 1e-12:
             return vector
         return vector / norm
 
     def _embed_text(self, text_query: str) -> np.ndarray:
-        vector = self.model.encode([text_query], convert_to_numpy=True)[0]
+        if self.embedding_backend == "vertex_ai":
+            raw_vector = vertex_ai.get_text_embedding(
+                text_query, project=self.vertex_embed_project, location=self.vertex_embed_region
+            )
+            vector = np.array(raw_vector, dtype=np.float32)
+        else:
+            vector = self.model.encode([text_query], convert_to_numpy=True)[0]
         norm = np.linalg.norm(vector)
         if norm <= 1e-12:
             return vector
@@ -181,29 +212,73 @@ class ImageSearchEngine:
         converted = 1.0 / (1.0 + max(value, 0.0))
         return float(round(converted, 4))
 
+    def _has_structured_filter(self, text_query: str) -> bool:
+        return (
+            extract_color_filter(text_query) is not None
+            or extract_price_ceiling(text_query) is not None
+            or extract_price_floor(text_query) is not None
+        )
+
+    def _apply_attribute_filters(
+        self,
+        matches: list[dict[str, Any]],
+        text_query: str,
+    ) -> tuple[list[dict[str, Any]], str | None, float | None, float | None, bool]:
+        """Strictly filter by color/price mentioned in text_query, if any.
+
+        Color is matched against each product's image-derived color only
+        (never its name/description). Unlike a soft nudge, there is no
+        fallback here: if nothing matches the requested color, none are
+        returned.
+        """
+        color_filter = extract_color_filter(text_query)
+        max_price = extract_price_ceiling(text_query)
+        min_price = extract_price_floor(text_query)
+
+        filtered = matches
+        no_color_match = False
+
+        if color_filter is not None:
+            filtered = [m for m in filtered if m.get("color") == color_filter]
+            no_color_match = len(filtered) == 0
+
+        if max_price is not None:
+            filtered = [m for m in filtered if m.get("price", 0) <= max_price]
+
+        if min_price is not None:
+            filtered = [m for m in filtered if m.get("price", 0) >= min_price]
+
+        return filtered, color_filter, max_price, min_price, no_color_match
+
     def _search_vertex(
         self,
         image_bytes: bytes,
         text_query: str,
         top_k: int,
-    ) -> tuple[int, list[dict[str, Any]]]:
+    ) -> tuple[int, list[dict[str, Any]], int, str | None, float | None, float | None, bool]:
         clean_query = text_query.strip()
+        # A recognized color/price filter is applied explicitly below, so avoid
+        # letting it also skew the embedding via text blending.
+        contextual_text = "" if self._has_structured_filter(clean_query) else clean_query
         vertex_image = VertexImage(image_bytes=image_bytes)
 
-        if clean_query:
+        if contextual_text:
             embedding_result = self.vertex_embedding_model.get_embeddings(
                 image=vertex_image,
-                contextual_text=clean_query,
+                contextual_text=contextual_text,
             )
         else:
             embedding_result = self.vertex_embedding_model.get_embeddings(image=vertex_image)
 
         query_vec = embedding_result.image_embedding
 
+        # Pull a larger neighbor pool than top_k so the color/price filter has
+        # enough same-category candidates to check, not just the raw top hits.
+        neighbor_pool_size = min(200, max(top_k * 5, 50))
         neighbors = self.vertex_index_endpoint.find_neighbors(
             deployed_index_id=self.vertex_deployed_index_id,
             queries=[query_vec],
-            num_neighbors=top_k,
+            num_neighbors=neighbor_pool_size,
         )
 
         results: list[dict[str, Any]] = []
@@ -227,14 +302,41 @@ class ImageSearchEngine:
             rec["similarity"] = self._to_similarity_score(float(distance_val))
             results.append(rec)
 
-        return int(len(query_vec)), results
+        # Neighbors are already returned in best-first order by the index.
+        anchor_category = None
+        if results and results[0]["similarity"] >= self.min_similarity:
+            anchor_category = results[0].get("category")
+
+        candidates = [
+            r for r in results
+            if r["similarity"] >= self.min_similarity
+            and (anchor_category is None or r.get("category") == anchor_category)
+        ]
+
+        filtered, applied_color, applied_max_price, applied_min_price, no_color_match = (
+            self._apply_attribute_filters(candidates, text_query)
+        )
+
+        top_k = max(1, top_k)
+        matches = filtered[:top_k]
+        excluded_count = len(candidates) - len(matches)
+
+        return (
+            int(len(query_vec)),
+            matches,
+            excluded_count,
+            applied_color,
+            applied_max_price,
+            applied_min_price,
+            no_color_match,
+        )
 
     def search(
         self,
         image_bytes: bytes,
         text_query: str = "",
         top_k: int = 10,
-    ) -> tuple[int, list[dict[str, Any]]]:
+    ) -> tuple[int, list[dict[str, Any]], int, str | None, float | None, float | None, bool]:
         if self.use_vertex_vector:
             return self._search_vertex(
                 image_bytes=image_bytes,
@@ -242,16 +344,50 @@ class ImageSearchEngine:
                 top_k=top_k,
             )
 
-        query_vec = self._build_query_embedding(image_bytes=image_bytes, text_query=text_query)
+        # A recognized color/price filter is applied explicitly below, so avoid
+        # letting it also skew the embedding via text blending.
+        embedding_text_query = "" if self._has_structured_filter(text_query) else text_query
+        query_vec = self._build_query_embedding(image_bytes=image_bytes, text_query=embedding_text_query)
         similarities = self.embeddings @ query_vec
 
         top_k = max(1, min(top_k, len(self.records)))
-        top_indices = np.argsort(-similarities)[:top_k]
+        ranked_indices = np.argsort(-similarities)
 
-        matches: list[dict[str, Any]] = []
-        for idx in top_indices:
+        # Anchor on the single best match's category so visually-similar but
+        # different-category items (e.g. a keyboard in a mouse search) don't leak in.
+        anchor_category = None
+        if len(ranked_indices) > 0 and float(similarities[ranked_indices[0]]) >= self.min_similarity:
+            anchor_category = self.records[ranked_indices[0]].get("category")
+
+        # Build the full pool of same-category, above-threshold matches (not
+        # just the first top_k) so the color/price filter can check qualifying
+        # items further down the visual ranking, not only a small window.
+        candidates: list[dict[str, Any]] = []
+        for idx in ranked_indices:
+            score = float(round(float(similarities[idx]), 4))
+            if score < self.min_similarity:
+                continue
+            rec_category = self.records[idx].get("category")
+            if anchor_category is not None and rec_category != anchor_category:
+                continue
             rec = dict(self.records[idx])
-            rec["similarity"] = float(round(float(similarities[idx]), 4))
-            matches.append(rec)
+            rec["similarity"] = score
+            candidates.append(rec)
 
-        return int(query_vec.shape[0]), matches
+        filtered, applied_color, applied_max_price, applied_min_price, no_color_match = (
+            self._apply_attribute_filters(candidates, text_query)
+        )
+
+        matches = filtered[:top_k]
+        excluded_count = len(candidates) - len(matches)
+
+        return (
+            int(query_vec.shape[0]),
+            matches,
+            excluded_count,
+            applied_color,
+            applied_max_price,
+            applied_min_price,
+            no_color_match,
+        )
+

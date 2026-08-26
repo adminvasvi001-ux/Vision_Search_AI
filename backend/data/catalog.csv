@@ -1,7 +1,32 @@
 product_id,name,image_url,price,category
-SKU-1001,Stapler Pro,https://images.unsplash.com/photo-1589578228447-e1a4e481c6c8,14.99,Office Supplies
+SKU-1001,Stapler Pro,/images/office/stapler_pro.jpg,14.99,Office Supplies
 SKU-1002,Premium Notebook,https://images.unsplash.com/photo-1531346680769-a1d79b57de5c,9.99,Paper & Notebooks
 SKU-1003,Ballpoint Pen Pack,https://images.unsplash.com/photo-1455390582262-044cdead277a,6.49,Writing Tools
 SKU-1004,Desk Organizer,https://images.unsplash.com/photo-1497032628192-86f99bcd76bc,19.99,Desk Accessories
-SKU-1005,Wireless Mouse,https://images.unsplash.com/photo-1527814050087-3793815479db,24.99,Electronics
-SKU-1006,Pink Wireless Mouse,gs://prj-spls-np-hackathon36-000-vertex-1787656271/staples-index/assets/pink_mouse.jpg,27.99,Electronics
+SKU-1005,Wireless Mouse,https://images.unsplash.com/photo-1527814050087-3793815479db,24.99,Computer Mice
+SKU-1006,Pink Wireless Mouse,gs://prj-spls-np-hackathon36-000-vertex-1787656271/staples-index/assets/pink_mouse.jpg,27.99,Computer Mice
+SKU-1007,Mouse Model 01,/images/mouse/mouse_001.jpg,17.49,Computer Mice
+SKU-1008,Mouse Model 02,/images/mouse/mouse_002.jpg,18.99,Computer Mice
+SKU-1009,Mouse Model 03,/images/mouse/mouse_003.jpg,20.49,Computer Mice
+SKU-1010,Mouse Model 04,/images/mouse/mouse_004.jpg,21.99,Computer Mice
+SKU-1011,Mouse Model 05,/images/mouse/mouse_005.jpg,23.49,Computer Mice
+SKU-1012,Mouse Model 06,/images/mouse/mouse_006.jpg,24.99,Computer Mice
+SKU-1013,Mouse Model 07,/images/mouse/mouse_007.jpg,26.49,Computer Mice
+SKU-1014,Mouse Model 08,/images/mouse/mouse_008.jpg,27.99,Computer Mice
+SKU-1015,Mouse Model 09,/images/mouse/mouse_009.jpg,29.49,Computer Mice
+SKU-1016,Mouse Model 10,/images/mouse/mouse_010.jpg,30.99,Computer Mice
+SKU-1017,Mouse Model 11,/images/mouse/mouse_011.jpg,32.49,Computer Mice
+SKU-1018,Mouse Model 12,/images/mouse/mouse_012.jpg,33.99,Computer Mice
+SKU-1019,Mouse Model 13,/images/mouse/mouse_013.jpg,35.49,Computer Mice
+SKU-1020,Mouse Model 14,/images/mouse/mouse_014.jpg,31.99,Computer Mice
+SKU-1021,Keyboard Model 01,/images/keyboard/keyboard_001.jpg,36.79,Keyboards
+SKU-1022,Keyboard Model 02,/images/keyboard/keyboard_002.jpg,37.59,Keyboards
+SKU-1023,Keyboard Model 03,/images/keyboard/keyboard_003.jpg,38.39,Keyboards
+SKU-1024,Keyboard Model 04,/images/keyboard/keyboard_004.jpg,39.19,Keyboards
+SKU-1025,Keyboard Model 05,/images/keyboard/keyboard_005.jpg,39.99,Keyboards
+SKU-1026,Keyboard Model 06,/images/keyboard/keyboard_006.jpg,40.79,Keyboards
+SKU-1027,Keyboard Model 07,/images/keyboard/keyboard_007.jpg,41.59,Keyboards
+SKU-1028,Keyboard Model 08,/images/keyboard/keyboard_008.jpg,42.39,Keyboards
+SKU-1029,Keyboard Model 09,/images/keyboard/keyboard_009.jpg,43.19,Keyboards
+SKU-1030,Keyboard Model 10,/images/keyboard/keyboard_010.jpg,43.99,Keyboards
+SKU-1031,Keyboard Model 11,/images/keyboard/keyboard_011.jpg,44.79,Keyboards

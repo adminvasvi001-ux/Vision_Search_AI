@@ -55,12 +55,16 @@ function showPreview(file) {
   reader.readAsDataURL(file);
 }
 
-function renderResults(matches, excludedCount) {
+function renderResults(matches, excludedCount, appliedColor, appliedMaxPrice, appliedMinPrice, noColorMatch) {
   resultsGrid.innerHTML = "";
   if (!matches.length) {
-    statusText.textContent = excludedCount
-      ? `0 results — products were excluded as they did not visually match your image.`
-      : "No similar products found. Try another image.";
+    if (noColorMatch && appliedColor) {
+      statusText.textContent = `No ${appliedColor} match found among similar products.`;
+    } else {
+      statusText.textContent = excludedCount
+        ? "We could not find a close match. Other products were left out because they did not look enough like your image."
+        : "No similar products found. Try another image.";
+    }
     return;
   }
 
@@ -109,20 +113,31 @@ function renderResults(matches, excludedCount) {
     title.textContent = match.name;
     badge.textContent = verdict.text;
     badge.classList.add(verdict.className);
-    category.textContent = `Item:\u00a0${itemNum}\u00a0\u00a0\u00a0Model:\u00a0${modelNum}`;
-    stars.innerHTML = starsHtml;
-    ratingCount.textContent = reviewCount;
+    const colorLabel = match.color ? ` | ${match.color.charAt(0).toUpperCase()}${match.color.slice(1)}` : "";
+    category.textContent = `${match.category} | ${match.product_id}${colorLabel}`;
     price.textContent = `$${Number(match.price).toFixed(2)}`;
     score.textContent = `Similarity: ${simNum.toFixed(3)}`;
 
     resultsGrid.appendChild(fragment);
   }
 
+  const filterNotes = [];
+  if (appliedColor) {
+    filterNotes.push(`color: ${appliedColor}`);
+  }
+  if (appliedMaxPrice != null) {
+    filterNotes.push(`price under $${Number(appliedMaxPrice).toFixed(2)}`);
+  }
+  if (appliedMinPrice != null) {
+    filterNotes.push(`price above $${Number(appliedMinPrice).toFixed(2)}`);
+  }
+  const filterSuffix = filterNotes.length ? ` (filtered by ${filterNotes.join(", ")})` : "";
+
   if (excludedCount) {
-    const productWord = matches.length === 1 ? "result" : "results";
-    statusText.textContent = `${matches.length} ${productWord} for visual match`;
+    const productWord = matches.length === 1 ? "product" : "products";
+    statusText.textContent = `Showing ${matches.length} close ${productWord}${filterSuffix}.`;
   } else {
-    statusText.textContent = `${matches.length} ${matches.length === 1 ? "result" : "results"} for visual match`;
+    statusText.textContent = `Found ${matches.length} visual matches${filterSuffix}.`;
   }
 }
 
@@ -213,7 +228,14 @@ form.addEventListener("submit", async (event) => {
 
   try {
     const payload = await submitImageSearch(file, topK, queryText);
-    renderResults(payload.matches || []);
+    renderResults(
+      payload.matches || [],
+      payload.excluded_count || 0,
+      payload.applied_color_filter,
+      payload.applied_max_price,
+      payload.applied_min_price,
+      payload.no_color_match
+    );
     menuStatus.textContent = "Search complete.";
     // Close the menu after a successful search
     imageMenu.hidden = true;
