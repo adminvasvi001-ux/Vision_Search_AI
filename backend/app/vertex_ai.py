@@ -6,7 +6,11 @@ login` locally, or use a service account in production).
 import base64
 import os
 
-from google.cloud import aiplatform_v1, vision
+from google.cloud import aiplatform_v1
+try:
+    from google.cloud import vision
+except ImportError:
+    from google.cloud import vision_v1 as vision
 from google.protobuf import json_format
 from google.protobuf.struct_pb2 import Value
 
