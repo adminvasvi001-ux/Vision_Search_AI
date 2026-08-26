@@ -13,8 +13,6 @@
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
-    <div class="bg-orb orb-a"></div>
-    <div class="bg-orb orb-b"></div>
 
     <header class="site-header">
       <div class="header-inner">
@@ -107,30 +105,59 @@
         <p class="eyebrow">STAPLES VISION</p>
         <h1>Find what you need, faster.</h1>
         <p class="subtitle">
-          Search Staples by image to discover the same or visually similar office essentials.
-          Click the camera icon above to get started.
+          Use the camera icon above to search by image and discover visually similar office essentials.
         </p>
       </section>
 
-      <section class="results-head">
-        <h2>Matches</h2>
+      <div class="results-bar">
         <p id="status-text">Upload an image to start visual search.</p>
-      </section>
+        <div class="results-sort">
+          <span>Sort by <strong>Best Match</strong> &#9662;</span>
+          <span class="view-toggle">&#9783; Grid view &#9662;</span>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-chip" type="button">Pick up and Delivery <span>&#9662;</span></button>
+        <button class="filter-chip" type="button">Category <span>&#9662;</span></button>
+        <button class="filter-chip" type="button">Brand <span>&#9662;</span></button>
+        <button class="filter-chip" type="button">Deals <span>&#9662;</span></button>
+        <button class="filter-chip" type="button">Rating <span>&#9662;</span></button>
+        <button class="filter-chip filter-chip--all" type="button">&#9881; All Filters</button>
+      </div>
 
       <section id="results-grid" class="results-grid"></section>
     </main>
 
     <template id="card-template">
       <article class="card">
-        <img class="card-image" alt="Product image" />
-        <div class="card-content">
-          <div class="title-row">
-            <h3 class="card-title"></h3>
-            <span class="badge"></span>
-          </div>
+        <div class="card-actions-row">
+          <button class="card-compare-btn" type="button">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10h14M13 6l4 4-4 4M7 6 3 10l4 4"/></svg>
+            Compare
+          </button>
+          <button class="card-wish-btn" type="button" aria-label="Add to list">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="1"/><path d="M7 7h6M7 10h6M7 13h3"/></svg>
+          </button>
+        </div>
+        <div class="card-img-wrap">
+          <img class="card-image" alt="Product image" />
+        </div>
+        <div class="card-body">
+          <span class="badge"></span>
+          <h3 class="card-title"></h3>
           <p class="card-category"></p>
+          <div class="card-rating-row">
+            <span class="card-stars"></span>
+            <a href="#" class="card-rating-count"></a>
+          </div>
           <p class="card-price"></p>
-          <p class="card-score"></p>
+          <div class="card-delivery">
+            <a href="#" class="card-delivery-link">See alternate delivery items</a>
+            <span class="card-pickup">&#9203; 30-min pickup</span>
+            <span class="card-score"></span>
+          </div>
+          <button class="card-cta-btn" type="button">Pick up in store</button>
         </div>
       </article>
     </template>

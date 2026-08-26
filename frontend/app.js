@@ -59,7 +59,7 @@ function renderResults(matches, excludedCount) {
   resultsGrid.innerHTML = "";
   if (!matches.length) {
     statusText.textContent = excludedCount
-      ? "We could not find a close match. Other products were left out because they did not look enough like your image."
+      ? `0 results — products were excluded as they did not visually match your image.`
       : "No similar products found. Try another image.";
     return;
   }
@@ -72,26 +72,57 @@ function renderResults(matches, excludedCount) {
     const category = fragment.querySelector(".card-category");
     const price = fragment.querySelector(".card-price");
     const score = fragment.querySelector(".card-score");
+    const stars = fragment.querySelector(".card-stars");
+    const ratingCount = fragment.querySelector(".card-rating-count");
 
     const verdict = scoreLabel(Number(match.similarity));
+    const simNum = Number(match.similarity);
+
+    // Item / Model numbers derived from product_id
+    const numericId = match.product_id.replace(/\D/g, "") || "1001";
+    const itemNum = `245${numericId.padStart(5, "0")}`;
+    const modelNum = numericId.padStart(4, "0");
+
+    // Star rating based on similarity
+    let starRating;
+    if (simNum >= 0.92) starRating = 5;
+    else if (simNum >= 0.87) starRating = 4.5;
+    else if (simNum >= 0.82) starRating = 4;
+    else if (simNum >= 0.76) starRating = 3.5;
+    else starRating = 3;
+
+    let starsHtml = "";
+    for (let i = 1; i <= 5; i++) {
+      if (i <= Math.floor(starRating)) {
+        starsHtml += `<span class="star star--full">&#9733;</span>`;
+      } else if (i === Math.ceil(starRating) && starRating % 1 >= 0.5) {
+        starsHtml += `<span class="star star--half">&#9733;</span>`;
+      } else {
+        starsHtml += `<span class="star star--empty">&#9733;</span>`;
+      }
+    }
+
+    const reviewCount = 5 + (parseInt(numericId.slice(-2), 10) % 90);
 
     img.src = match.image_url;
     img.alt = match.name;
     title.textContent = match.name;
     badge.textContent = verdict.text;
     badge.classList.add(verdict.className);
-    category.textContent = `${match.category} | ${match.product_id}`;
+    category.textContent = `Item:\u00a0${itemNum}\u00a0\u00a0\u00a0Model:\u00a0${modelNum}`;
+    stars.innerHTML = starsHtml;
+    ratingCount.textContent = reviewCount;
     price.textContent = `$${Number(match.price).toFixed(2)}`;
-    score.textContent = `Similarity: ${Number(match.similarity).toFixed(3)}`;
+    score.textContent = `Similarity: ${simNum.toFixed(3)}`;
 
     resultsGrid.appendChild(fragment);
   }
 
   if (excludedCount) {
-    const productWord = matches.length === 1 ? "product" : "products";
-    statusText.textContent = `Showing ${matches.length} close ${productWord}. Other products were left out because they did not look enough like your image.`;
+    const productWord = matches.length === 1 ? "result" : "results";
+    statusText.textContent = `${matches.length} ${productWord} for visual match`;
   } else {
-    statusText.textContent = `Found ${matches.length} visual matches.`;
+    statusText.textContent = `${matches.length} ${matches.length === 1 ? "result" : "results"} for visual match`;
   }
 }
 
