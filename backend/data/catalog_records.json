@@ -33,5 +33,12 @@
     "image_url": "https://images.unsplash.com/photo-1527814050087-3793815479db",
     "price": 24.99,
     "category": "Electronics"
+  },
+  {
+    "product_id": "SKU-1006",
+    "name": "Pink Wireless Mouse",
+    "image_url": "gs://prj-spls-np-hackathon36-000-vertex-1787656271/staples-index/assets/pink_mouse.jpg",
+    "price": 27.99,
+    "category": "Electronics"
   }
 ]
