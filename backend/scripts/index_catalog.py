@@ -13,7 +13,7 @@ from sentence_transformers import SentenceTransformer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.color_utils import estimate_dominant_color  # noqa: E402
-from app.vertex_ai import get_image_embedding  # noqa: E402
+from app.vertex_ai import detect_dominant_color_name, get_image_embedding  # noqa: E402
 
 
 def load_image(url: str, data_dir: Path) -> Image.Image:
@@ -96,6 +96,16 @@ def main() -> None:
     if not rows:
         raise ValueError("Catalog CSV has no product rows.")
 
+    color_backend = os.getenv("COLOR_DETECTION_BACKEND", "heuristic").strip().lower()
+
+    def resolve_color(image: Image.Image, product_id: str) -> str:
+        if color_backend == "vision_ai":
+            try:
+                return detect_dominant_color_name(image_to_bytes(image))
+            except Exception as exc:
+                print(f"Vision AI color detection failed for {product_id}, using heuristic: {exc}")
+        return estimate_dominant_color(image)
+
     records: list[dict] = []
     images: list[Image.Image] = []
 
@@ -110,7 +120,7 @@ def main() -> None:
                     "image_url": str(row["image_url"]),
                     "price": float(row["price"]),
                     "category": str(row["category"]),
-                    "color": estimate_dominant_color(image),
+                    "color": resolve_color(image, str(row["product_id"])),
                 }
             )
         except Exception as exc:

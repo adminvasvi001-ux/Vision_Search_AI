@@ -10,6 +10,8 @@ from google.cloud import aiplatform_v1, vision
 from google.protobuf import json_format
 from google.protobuf.struct_pb2 import Value
 
+from .color_utils import nearest_color_name
+
 MULTIMODAL_EMBEDDING_MODEL = os.getenv("VERTEX_EMBEDDING_MODEL", "multimodalembedding@001")
 
 
@@ -71,3 +73,24 @@ def detect_labels(image_bytes: bytes, max_results: int = 10) -> list[str]:
     if response.error.message:
         raise RuntimeError(response.error.message)
     return [annotation.description for annotation in response.label_annotations]
+
+
+def detect_dominant_color_name(image_bytes: bytes) -> str:
+    """Uses Vision AI's image-properties model to find the image's actual
+    dominant color (by pixel fraction), then maps that RGB value to our
+    named palette. This looks at the real pixels via the vision model
+    instead of a manual/heuristic estimate.
+    """
+    client = vision.ImageAnnotatorClient()
+    image = vision.Image(content=image_bytes)
+    response = client.image_properties(image=image)
+    if response.error.message:
+        raise RuntimeError(response.error.message)
+
+    colors = response.image_properties_annotation.dominant_colors.colors
+    if not colors:
+        return "gray"
+
+    best = max(colors, key=lambda c: c.pixel_fraction)
+    rgb = (best.color.red, best.color.green, best.color.blue)
+    return nearest_color_name(rgb)
