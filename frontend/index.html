@@ -17,53 +17,99 @@
     <div class="bg-orb orb-b"></div>
 
     <header class="site-header">
-      <div class="brand">staples<span>vision</span></div>
-      <nav class="header-links">
-        <a href="#">Deals</a>
-        <a href="#">Office</a>
-        <a href="#">Furniture</a>
-        <a href="#">Tech</a>
-      </nav>
-      <button class="btn ghost">Sign in</button>
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Staples Vision home">staples<span>vision</span></a>
+        <div class="store-location" aria-label="Selected store">
+          <span class="store-pin" aria-hidden="true">&#9679;</span>
+          <span><strong>Pickup in store</strong><small>Wake Forest, NC</small></span>
+        </div>
+        <form id="image-search-form" class="search-bar">
+          <label class="search-label sr-only" for="search-query">Search Staples</label>
+          <input id="search-query" type="search" autocomplete="off" placeholder="Search Staples" />
+          <div class="image-search-control">
+            <button
+              class="image-trigger"
+              type="button"
+              id="image-trigger"
+              aria-label="Search by image"
+              aria-expanded="false"
+              aria-controls="image-menu"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h2l1.3-1.5h4.4L15.5 5h2A2.5 2.5 0 0 1 20 7.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 15.5v-8Z" />
+                <circle cx="12" cy="11.5" r="3.25" />
+              </svg>
+              <span class="sr-only">Search by image</span>
+              <span class="image-tooltip" role="tooltip">Image search</span>
+            </button>
+            <div class="new-feature-callout" id="new-feature-callout" role="status">
+              <button type="button" class="callout-close" id="callout-close" aria-label="Dismiss">&times;</button>
+              <strong>Try me, I&rsquo;m new!</strong>
+              <span>Search for products using an image.</span>
+            </div>
+            <div class="image-menu" id="image-menu" hidden>
+              <div class="menu-heading">
+                <strong>Search by image</strong>
+                <span>Find similar products from a photo</span>
+              </div>
+              <label class="menu-upload" for="query-image">
+                <span class="upload-icon" aria-hidden="true">&#8593;</span>
+                <span><strong>Upload an image</strong><small>JPG, PNG or WEBP up to 10&nbsp;MB</small></span>
+              </label>
+              <input id="query-image" name="file" type="file" accept="image/*" />
+              <div class="query-instructions">
+                <label for="query-text">Add additional search parameters</label>
+                <div class="instructions-field">
+                  <textarea
+                    id="query-text"
+                    name="instructions"
+                    rows="2"
+                    maxlength="200"
+                    placeholder="Example: find keyboard and mouse sets with similar designs or under $20"
+                  ></textarea>
+                  <span class="typing-indicator" id="typing-indicator" aria-hidden="true">&#9998;</span>
+                </div>
+                <small>Refine the image search by color, design, price, or other details.</small>
+              </div>
+              <div class="query-preview" id="query-preview" aria-live="polite" hidden>
+                <div class="preview-heading">Query preview</div>
+                <div class="preview-details">
+                  <img id="preview-image" alt="Selected query image preview" />
+                  <span id="preview-name"></span>
+                  <button type="button" class="remove-image" id="remove-image" aria-label="Remove image">&times;</button>
+                </div>
+              </div>
+              <div class="menu-footer">
+                <label for="top-k">Results</label>
+                <input id="top-k" type="number" min="1" max="20" value="8" />
+                <button class="btn primary" type="submit" id="search-btn">Find similar</button>
+              </div>
+              <p class="menu-status" id="menu-status"></p>
+            </div>
+          </div>
+          <button class="search-submit" type="submit" aria-label="Search">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="10.8" cy="10.8" r="6.8" />
+              <path d="m16 16 5 5" />
+            </svg>
+          </button>
+        </form>
+        <nav class="header-actions" aria-label="Account and orders">
+          <a href="#" class="account-link"><span aria-hidden="true">&#128100;</span><span>Sign in</span></a>
+          <a href="#">Orders</a>
+          <a href="#" class="cart-link" aria-label="Cart"><span aria-hidden="true">&#128722;</span><b>0</b></a>
+        </nav>
+      </div>
     </header>
 
     <main class="shell">
       <section class="hero">
-        <p class="eyebrow">HACKATHON PROTOTYPE</p>
-        <h1>Search Products by Photo</h1>
+        <p class="eyebrow">STAPLES VISION</p>
+        <h1>Find what you need, faster.</h1>
         <p class="subtitle">
-          Upload any office product image and find the same or visually similar items from the
-          catalog in seconds.
+          Search Staples by image to discover the same or visually similar office essentials.
+          Click the camera icon above to get started.
         </p>
-
-        <form id="image-search-form" class="search-panel">
-          <div class="upload-row">
-            <label for="query-image" class="dropzone" id="dropzone">
-              <input id="query-image" name="file" type="file" accept="image/*" required />
-              <div>
-                <p class="drop-title">Drop image here or click to upload</p>
-                <p class="drop-caption">JPG, PNG, WEBP up to 10 MB</p>
-              </div>
-            </label>
-            <div class="preview-wrap">
-              <p>Query Preview</p>
-              <img id="preview-image" alt="Query preview" />
-            </div>
-          </div>
-
-          <div class="controls-row">
-            <label for="query-text">Query</label>
-            <input
-              id="query-text"
-              type="text"
-              maxlength="200"
-              placeholder="e.g. similar product in black color"
-            />
-            <label for="top-k">Results</label>
-            <input id="top-k" type="number" min="1" max="20" value="8" />
-            <button class="btn primary" type="submit" id="search-btn">Find Similar</button>
-          </div>
-        </form>
       </section>
 
       <section class="results-head">

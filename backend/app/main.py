@@ -56,7 +56,7 @@ def home() -> FileResponse:
 @app.post("/search-by-image", response_model=SearchResponse)
 async def search_by_image(
     file: UploadFile = File(...),
-    query: str = Form(default="", max_length=200),
+    text_query: str = Form(default="", alias="text_query", max_length=200),
     top_k: int = Query(default=10, ge=1, le=50),
 ) -> SearchResponse:
     if app.state.engine is None:
@@ -76,7 +76,7 @@ async def search_by_image(
     try:
         dim, matches = app.state.engine.search(
             image_bytes=image_bytes,
-            text_query=query,
+            text_query=text_query,
             top_k=top_k,
         )
     except Exception as exc:

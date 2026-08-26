@@ -7,7 +7,27 @@ const resultsGrid = document.getElementById("results-grid");
 const statusText = document.getElementById("status-text");
 const searchBtn = document.getElementById("search-btn");
 const cardTemplate = document.getElementById("card-template");
-const dropzone = document.getElementById("dropzone");
+const imageTrigger = document.getElementById("image-trigger");
+const imageMenu = document.getElementById("image-menu");
+const queryPreview = document.getElementById("query-preview");
+const previewName = document.getElementById("preview-name");
+const removeImage = document.getElementById("remove-image");
+const menuStatus = document.getElementById("menu-status");
+const queryTextPlaceholder = queryTextInput?.placeholder || "";
+const newFeatureCallout = document.getElementById("new-feature-callout");
+const calloutClose = document.getElementById("callout-close");
+const typingIndicator = document.getElementById("typing-indicator");
+
+// Initialize: ensure menu is hidden by default
+imageMenu.hidden = true;
+imageTrigger.setAttribute("aria-expanded", "false");
+
+// Initialize callout based on localStorage
+if (localStorage.getItem("staples-vision-image-callout-dismissed") !== "true") {
+  newFeatureCallout.hidden = false;
+} else {
+  newFeatureCallout.hidden = true;
+}
 
 function scoreLabel(score) {
   if (score >= 0.92) {
@@ -22,8 +42,12 @@ function scoreLabel(score) {
 function showPreview(file) {
   if (!file) {
     previewImage.removeAttribute("src");
+    previewName.textContent = "";
+    queryPreview.hidden = true;
     return;
   }
+  previewName.textContent = file.name;
+  queryPreview.hidden = false;
   const reader = new FileReader();
   reader.onload = (event) => {
     previewImage.src = event.target?.result;
@@ -31,10 +55,12 @@ function showPreview(file) {
   reader.readAsDataURL(file);
 }
 
-function renderResults(matches) {
+function renderResults(matches, excludedCount) {
   resultsGrid.innerHTML = "";
   if (!matches.length) {
-    statusText.textContent = "No similar products found. Try another image.";
+    statusText.textContent = excludedCount
+      ? "We could not find a close match. Other products were left out because they did not look enough like your image."
+      : "No similar products found. Try another image.";
     return;
   }
 
@@ -61,13 +87,18 @@ function renderResults(matches) {
     resultsGrid.appendChild(fragment);
   }
 
-  statusText.textContent = `Found ${matches.length} visual matches.`;
+  if (excludedCount) {
+    const productWord = matches.length === 1 ? "product" : "products";
+    statusText.textContent = `Showing ${matches.length} close ${productWord}. Other products were left out because they did not look enough like your image.`;
+  } else {
+    statusText.textContent = `Found ${matches.length} visual matches.`;
+  }
 }
 
 async function submitImageSearch(file, topK, queryText) {
   const formData = new FormData();
   formData.append("file", file);
-  formData.append("query", queryText || "");
+  formData.append("text_query", queryText || "");
 
   const response = await fetch(`/search-by-image?top_k=${topK}`, {
     method: "POST",
@@ -82,33 +113,52 @@ async function submitImageSearch(file, topK, queryText) {
   return response.json();
 }
 
+imageTrigger.addEventListener("click", () => {
+  newFeatureCallout.hidden = true;
+  localStorage.setItem("staples-vision-image-callout-dismissed", "true");
+  imageMenu.hidden = !imageMenu.hidden;
+  imageTrigger.setAttribute("aria-expanded", String(!imageMenu.hidden));
+});
+
+calloutClose.addEventListener("click", () => {
+  newFeatureCallout.hidden = true;
+  localStorage.setItem("staples-vision-image-callout-dismissed", "true");
+});
+
 imageInput.addEventListener("change", () => {
   showPreview(imageInput.files?.[0]);
+  menuStatus.textContent = imageInput.files?.[0] ? "Image ready to search." : "";
 });
 
-["dragenter", "dragover"].forEach((eventName) => {
-  dropzone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    dropzone.classList.add("dragging");
-  });
+queryTextInput.addEventListener("focus", () => {
+  queryTextInput.placeholder = "";
 });
 
-["dragleave", "drop"].forEach((eventName) => {
-  dropzone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    dropzone.classList.remove("dragging");
-  });
+queryTextInput.addEventListener("blur", () => {
+  if (!queryTextInput.value.trim()) {
+    queryTextInput.placeholder = queryTextPlaceholder;
+  }
 });
 
-dropzone.addEventListener("drop", (event) => {
-  const file = event.dataTransfer?.files?.[0];
-  if (!file) {
+queryTextInput.addEventListener("input", () => {
+  typingIndicator.hidden = Boolean(queryTextInput.value.trim());
+});
+
+removeImage.addEventListener("click", () => {
+  imageInput.value = "";
+  showPreview(null);
+  menuStatus.textContent = "";
+});
+
+document.addEventListener("click", (event) => {
+  // Don't close menu if clicking inside image-search-control
+  const control = event.target.closest(".image-search-control");
+  if (control) {
     return;
   }
-  const dt = new DataTransfer();
-  dt.items.add(file);
-  imageInput.files = dt.files;
-  showPreview(file);
+  // Close menu if clicking outside
+  imageMenu.hidden = true;
+  imageTrigger.setAttribute("aria-expanded", "false");
 });
 
 form.addEventListener("submit", async (event) => {
@@ -117,6 +167,7 @@ form.addEventListener("submit", async (event) => {
   const file = imageInput.files?.[0];
   if (!file) {
     statusText.textContent = "Please choose an image file first.";
+    menuStatus.textContent = "Choose an image before searching.";
     return;
   }
 
@@ -132,11 +183,15 @@ form.addEventListener("submit", async (event) => {
   try {
     const payload = await submitImageSearch(file, topK, queryText);
     renderResults(payload.matches || []);
+    menuStatus.textContent = "Search complete.";
+    // Close the menu after a successful search
+    imageMenu.hidden = true;
+    imageTrigger.setAttribute("aria-expanded", "false");
   } catch (error) {
     statusText.textContent = error.message || "Could not complete image search.";
     resultsGrid.innerHTML = "";
   } finally {
     searchBtn.disabled = false;
-    searchBtn.textContent = "Find Similar";
+    searchBtn.textContent = "Find similar";
   }
 });
