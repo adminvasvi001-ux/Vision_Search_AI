@@ -1,5 +1,6 @@
 const form = document.getElementById("image-search-form");
 const imageInput = document.getElementById("query-image");
+const queryTextInput = document.getElementById("query-text");
 const topKInput = document.getElementById("top-k");
 const previewImage = document.getElementById("preview-image");
 const resultsGrid = document.getElementById("results-grid");
@@ -63,9 +64,10 @@ function renderResults(matches) {
   statusText.textContent = `Found ${matches.length} visual matches.`;
 }
 
-async function submitImageSearch(file, topK) {
+async function submitImageSearch(file, topK, queryText) {
   const formData = new FormData();
   formData.append("file", file);
+  formData.append("query", queryText || "");
 
   const response = await fetch(`/search-by-image?top_k=${topK}`, {
     method: "POST",
@@ -119,13 +121,16 @@ form.addEventListener("submit", async (event) => {
   }
 
   const topK = Number(topKInput.value || 8);
+  const queryText = (queryTextInput.value || "").trim();
 
   searchBtn.disabled = true;
   searchBtn.textContent = "Searching...";
-  statusText.textContent = "Analyzing your image and matching products...";
+  statusText.textContent = queryText
+    ? "Analyzing image + query text and matching products..."
+    : "Analyzing your image and matching products...";
 
   try {
-    const payload = await submitImageSearch(file, topK);
+    const payload = await submitImageSearch(file, topK, queryText);
     renderResults(payload.matches || []);
   } catch (error) {
     statusText.textContent = error.message || "Could not complete image search.";

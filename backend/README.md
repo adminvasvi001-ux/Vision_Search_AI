@@ -47,6 +47,9 @@ The app serves:
 - Frontend demo UI at `http://localhost:8000`
 - Image search API at `POST /search-by-image`
 
+The API also supports an optional `query` form field to blend text intent with image search, for example:
+"similar product in black color".
+
 ## 6) Test Endpoint
 
 ```bash
@@ -70,10 +73,17 @@ gcloud builds submit --config cloudbuild.yaml
 ### Runtime Environment Variables
 
 - `MODEL_CACHE_DIR`: local model cache directory (default in container: `/tmp/staples_vision_cache`)
+- `TEXT_QUERY_WEIGHT`: local CLIP blend factor for text + image (default `0.3`)
 - `GCS_INDEX_BUCKET`: if set and local index files are missing, download index files from this bucket
 - `GCS_INDEX_PREFIX`: optional folder/prefix for index files in the bucket
 - `GCS_EMBEDDINGS_BLOB`: embeddings filename (default `catalog_embeddings.npy`)
 - `GCS_RECORDS_BLOB`: records filename (default `catalog_records.json`)
+- `USE_VERTEX_VECTOR`: set `true` to use Vertex embeddings + Vector Search instead of local NumPy index
+- `VERTEX_PROJECT_ID`: GCP project ID hosting Vertex resources
+- `VERTEX_REGION`: Vertex region (for example `us-central1`)
+- `VERTEX_INDEX_ENDPOINT_ID`: Vertex Vector Search endpoint ID (or full resource name)
+- `VERTEX_DEPLOYED_INDEX_ID`: deployed index ID attached to the endpoint
+- `VERTEX_EMBEDDING_MODEL`: embedding model name (default `multimodalembedding@001`)
 
 Example:
 

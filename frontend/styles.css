@@ -223,6 +223,10 @@ h1 {
   font-family: inherit;
 }
 
+#query-text {
+  width: min(380px, 56vw);
+}
+
 .btn {
   border: none;
   border-radius: 999px;

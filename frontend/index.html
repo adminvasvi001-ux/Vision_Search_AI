@@ -52,6 +52,13 @@
           </div>
 
           <div class="controls-row">
+            <label for="query-text">Query</label>
+            <input
+              id="query-text"
+              type="text"
+              maxlength="200"
+              placeholder="e.g. similar product in black color"
+            />
             <label for="top-k">Results</label>
             <input id="top-k" type="number" min="1" max="20" value="8" />
             <button class="btn primary" type="submit" id="search-btn">Find Similar</button>

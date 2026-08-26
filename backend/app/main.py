@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -56,6 +56,7 @@ def home() -> FileResponse:
 @app.post("/search-by-image", response_model=SearchResponse)
 async def search_by_image(
     file: UploadFile = File(...),
+    query: str = Form(default="", max_length=200),
     top_k: int = Query(default=10, ge=1, le=50),
 ) -> SearchResponse:
     if app.state.engine is None:
@@ -73,7 +74,11 @@ async def search_by_image(
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
     try:
-        dim, matches = app.state.engine.search(image_bytes=image_bytes, top_k=top_k)
+        dim, matches = app.state.engine.search(
+            image_bytes=image_bytes,
+            text_query=query,
+            top_k=top_k,
+        )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Image search failed: {exc}") from exc
 
